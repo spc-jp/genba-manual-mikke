@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>現場マニュアルみっけ</title>
+<style>
+  :root{
+    --navy:#223670;
+    --gold:#D0A900;
+    --bg:#f4f6fb;
+    --line:#e2e6f0;
+    --ok:#1c9c56;
+    --danger:#d64545;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    background:var(--bg);color:#1a1f2e;-webkit-text-size-adjust:100%;
+  }
+  header{
+    background:var(--navy);color:#fff;padding:12px 16px;
+    display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;
+  }
+  header .ttl{font-size:17px;font-weight:700;letter-spacing:.02em;}
+  header .ttl small{display:block;font-size:11px;color:#c7d0e8;font-weight:400;margin-top:2px;}
+  .modebtn{
+    background:var(--gold);color:#3a2e00;border:none;border-radius:999px;
+    padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:16px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .hint{font-size:13px;color:#6b7280;line-height:1.7;}
+  h2.sec{font-size:15px;color:var(--navy);margin:0 0 10px;display:flex;align-items:center;gap:6px;}
+
+  /* 作成モード */
+  .titlerow input{
+    width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;
+  }
+  .steplist{list-style:none;margin:14px 0 0;padding:0;}
+  .stepitem{
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  .stepitem .no{
+    min-width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:0 0 auto;
+  }
+  .stepitem img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:0 0 auto;background:#eef1f7;}
+  .stepitem .body{flex:1;min-width:0;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .chip{background:#eef2fb;color:var(--navy);border-radius:999px;padding:4px 10px;font-size:13px;}
+  .chip.q{background:#fff5d6;color:#7a5f00;}
+  .note{font-size:12px;color:#8a90a0;margin-top:6px;}
+  .rowbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .rowbtns button{
+    border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;
+  }
+  .rowbtns .del{color:var(--danger);border-color:#f0c9c9;}
+  .addbtn{
+    width:100%;background:var(--navy);color:#fff;border:none;border-radius:12px;
+    padding:16px;font-size:16px;font-weight:700;cursor:pointer;margin-top:4px;
+  }
+  .toolbtns{display:flex;gap:8px;margin-top:12px;}
+  .toolbtns button{
+    flex:1;border:1px solid var(--navy);background:#fff;color:var(--navy);
+    border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;
+  }
+
+  /* エディタ(モーダル) */
+  .modal{
+    position:fixed;inset:0;background:rgba(10,15,35,.55);display:none;
+    align-items:flex-end;justify-content:center;z-index:50;
+  }
+  .modal.on{display:flex;}
+  .sheet{
+    background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;
+    padding:18px 16px 24px;max-height:92vh;overflow:auto;
+  }
+  .sheet h3{margin:0 0 12px;color:var(--navy);font-size:16px;}
+  .photobox{
+    border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;margin-bottom:14px;
+  }
+  .photobox img{max-width:100%;border-radius:10px;display:block;margin:0 auto 10px;}
+  .photobox label{
+    display:inline-block;background:var(--gold);color:#3a2e00;font-weight:700;
+    padding:11px 18px;border-radius:10px;font-size:14px;cursor:pointer;
+  }
+  .grp{margin-bottom:16px;}
+  .grp .gttl{font-size:13px;font-weight:700;color:#4a5268;margin-bottom:8px;}
+  .phrasegrid{display:flex;flex-wrap:wrap;gap:8px;}
+  .pchip{
+    border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;
+    font-size:14px;cursor:pointer;user-select:none;
+  }
+  .pchip.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .qtyrow{display:flex;align-items:center;gap:10px;margin-top:10px;}
+  .qtyrow input{width:90px;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;}
+  .noteinput{width:100%;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:4px;min-height:56px;}
+  .savestep{
+    width:100%;background:var(--ok);color:#fff;border:none;border-radius:12px;
+    padding:15px;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;
+  }
+  .closex{float:right;border:none;background:none;font-size:22px;color:#98a;cursor:pointer;line-height:1;}
+
+  /* 閲覧モード */
+  .langpick{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .langbtn{
+    border:2px solid var(--line);background:#fff;border-radius:14px;padding:18px 12px;
+    font-size:17px;font-weight:700;cursor:pointer;text-align:center;color:var(--navy);
+  }
+  .langbtn .flg{font-size:30px;display:block;margin-bottom:6px;}
+  .viewer{display:none;}
+  .vhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .vhead .prog{font-size:14px;color:#6b7280;font-weight:700;}
+  .vhead .back{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;}
+  .stage{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;}
+  .stage .stepno{
+    display:inline-block;background:var(--gold);color:#3a2e00;font-weight:700;
+    border-radius:999px;padding:5px 16px;font-size:15px;margin-bottom:14px;
+  }
+  .stage img{width:100%;max-height:46vh;object-fit:contain;border-radius:12px;background:#f0f2f8;margin-bottom:16px;}
+  .lines{display:flex;flex-direction:column;gap:10px;margin-bottom:6px;}
+  .lineitem{font-size:26px;font-weight:700;color:#1a1f2e;line-height:1.35;}
+  .lineitem.danger{color:var(--danger);}
+  .subja{font-size:14px;color:#98a;margin-top:2px;}
+  .vnote{font-size:15px;color:#556;margin-top:10px;background:#f7f8fc;border-radius:10px;padding:10px;}
+  .nextbtn{
+    width:100%;background:var(--ok);color:#fff;border:none;border-radius:14px;
+    padding:20px;font-size:20px;font-weight:800;cursor:pointer;margin-top:16px;
+  }
+  .done-screen{text-align:center;padding:30px 16px;}
+  .done-screen .big{font-size:30px;font-weight:800;color:var(--navy);margin-bottom:10px;}
+  .done-screen .thx{font-size:22px;color:var(--gold);font-weight:800;margin-bottom:24px;}
+  .done-screen button{
+    background:var(--navy);color:#fff;border:none;border-radius:12px;padding:14px 24px;font-size:16px;font-weight:700;cursor:pointer;
+  }
+  .empty{text-align:center;color:#98a;padding:30px 10px;font-size:14px;line-height:1.8;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ttl">現場マニュアルみっけ<small id="subttl">写真でつたわる作業手順</small></div>
+  <button class="modebtn" id="modeBtn">▶ 作業者モード</button>
+</header>
+
+<!-- ============ 作成モード ============ -->
+<div class="wrap" id="createMode">
+  <div class="card">
+    <div class="titlerow">
+      <label class="hint">この作業の名前(例:玉子パック詰め工程)</label>
+      <input id="manualTitle" placeholder="作業の名前を入れてください" style="margin-top:8px;">
+    </div>
+  </div>
+
+  <h2 class="sec">📋 作業ステップ</h2>
+  <ul class="steplist" id="stepList"></ul>
+
+  <button class="addbtn" id="addStepBtn">＋ ステップを追加する</button>
+
+  <div class="toolbtns">
+    <button id="exportBtn">💾 バックアップ保存</button>
+    <button id="importBtn">📂 読み込み</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json" style="display:none;">
+
+  <div class="card" style="margin-top:16px;">
+    <p class="hint">
+      作り方はかんたんです😊<br>
+      1. 「ステップを追加」を押す<br>
+      2. 作業の写真をとる 📷<br>
+      3. やることのボタンを選ぶ(手袋をつける・○個入れる など)<br>
+      これだけで、7か国語のマニュアルが完成します。<br><br>
+      作った内容はこの端末に自動で保存されます。別のタブレットにも移せるよう、ときどき「バックアップ保存」を押しておくと安心です👍
+    </p>
+  </div>
+</div>
+
+<!-- ============ 閲覧(作業者)モード ============ -->
+<div class="wrap" id="viewMode" style="display:none;">
+  <div id="langPickScreen">
+    <div class="card">
+      <h2 class="sec">🌏 あなたの ことばを えらんでください</h2>
+      <p class="hint">Please choose your language / ภาษา / भाषा / மொழி</p>
+    </div>
+    <div class="langpick" id="langPick"></div>
+  </div>
+
+  <div class="viewer" id="viewerScreen">
+    <div class="vhead">
+      <button class="back" id="langBack">🌏 language</button>
+      <span class="prog" id="prog"></span>
+    </div>
+    <div id="stageArea"></div>
+  </div>
+</div>
+
+<!-- ============ ステップ編集シート ============ -->
+<div class="modal" id="editor">
+  <div class="sheet">
+    <button class="closex" id="closeEditor">×</button>
+    <h3 id="editorTitle">ステップを追加</h3>
+
+    <div class="photobox">
+      <img id="prevImg" style="display:none;">
+      <div>
+        <label for="photoInput">📷 写真をとる / えらぶ</label>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;">
+      </div>
+      <p class="hint" style="margin:8px 0 0;">スマホのカメラでその場でとれます</p>
+    </div>
+
+    <div id="phraseGroups"></div>
+
+    <div class="grp" id="qtyGrp" style="display:none;">
+      <div class="gttl">🔢 個数（「○個入れる」を選んだとき）</div>
+      <div class="qtyrow">
+        <input type="number" id="qtyInput" placeholder="12" min="1">
+        <span class="hint">個</span>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="gttl">🗒️ メモ（日本語・任意）</div>
+      <textarea class="noteinput" id="noteInput" placeholder="補足があれば（例：ふたはカチッと音がするまで）"></textarea>
+    </div>
+
+    <button class="savestep" id="saveStep">✓ このステップを保存</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   現場マニュアルみっけ  APIなし版
+   単一HTML / GitHub Pages / Cloudflare 想定 / 完全オフライン動作
+   ============================================================ */
+
+/* ---- 言語定義 ---- */
+var LANGS = [
+  {code:"ja", flag:"🇯🇵", label:"日本語"},
+  {code:"en", flag:"🇬🇧", label:"English"},
+  {code:"vi", flag:"🇻🇳", label:"Tiếng Việt"},
+  {code:"th", flag:"🇹🇭", label:"ไทย"},
+  {code:"hi", flag:"🇮🇳", label:"हिन्दी"},
+  {code:"si", flag:"🇱🇰", label:"සිංහල"},
+  {code:"ta", flag:"🇮🇳", label:"தமிழ்"}
+];
+
+/* ---- UIラベル(作業者画面) ---- */
+var UI = {
+  next:  {ja:"できた！つぎへ", en:"Done! Next", vi:"Xong! Tiếp", th:"เสร็จ! ต่อไป", hi:"हो गया! आगे", si:"හරි! ඊළඟ", ta:"முடிந்தது! அடுத்து"},
+  finishBig:{ja:"ぜんぶ できました！", en:"All done!", vi:"Hoàn thành!", th:"เสร็จทั้งหมด!", hi:"सब पूरा!", si:"සියල්ල අවසන්!", ta:"அனைத்தும் முடிந்தது!"},
+  thanks:{ja:"ありがとう！たすかりました 🙌", en:"Thank you! Great job 🙌", vi:"Cảm ơn! Làm tốt lắm 🙌", th:"ขอบคุณ! เยี่ยมมาก 🙌", hi:"धन्यवाद! बहुत बढ़िया 🙌", si:"ස්තූතියි! හොඳයි 🙌", ta:"நன்றி! அருமை 🙌"},
+  restart:{ja:"さいしょから", en:"Start again", vi:"Bắt đầu lại", th:"เริ่มใหม่", hi:"फिर से", si:"නැවත", ta:"மீண்டும்"}
+};
+
+/* ---- 定型フレーズ集(あらかじめ7言語に翻訳ずみ) ---- */
+/* {n} は個数が入ります。danger:true は赤く表示します */
+var GROUPS = [
+  {name:"🧤 じゅんび", items:[
+    {id:"wash_hands", ja:"手を洗う", en:"Wash your hands", vi:"Rửa tay", th:"ล้างมือ", hi:"हाथ धोएं", si:"අත් සෝදන්න", ta:"கைகளைக் கழுவவும்"},
+    {id:"gloves", ja:"手袋をつける", en:"Put on gloves", vi:"Đeo găng tay", th:"สวมถุงมือ", hi:"दस्ताने पहनें", si:"අත්වැසුම් දමන්න", ta:"கையுறை அணியவும்"},
+    {id:"mask", ja:"マスクをつける", en:"Put on a mask", vi:"Đeo khẩu trang", th:"สวมหน้ากาก", hi:"मास्क पहनें", si:"මුව ආවරණය දමන්න", ta:"முகக்கவசம் அணியவும்"},
+    {id:"cap", ja:"帽子をかぶる", en:"Put on a cap", vi:"Đội mũ", th:"สวมหมวก", hi:"टोपी पहनें", si:"තොප්පිය දමන්න", ta:"தொப்பி அணியவும்"},
+    {id:"apron", ja:"エプロンをつける", en:"Put on an apron", vi:"Mặc tạp dề", th:"สวมผ้ากันเปื้อน", hi:"एप्रन पहनें", si:"ඇප්‍රන් දමන්න", ta:"மேலங்கி அணியவும்"}
+  ]},
+  {name:"📦 さぎょう", items:[
+    {id:"put_box", ja:"箱に入れる", en:"Put in the box", vi:"Cho vào hộp", th:"ใส่ในกล่อง", hi:"डिब्बे में रखें", si:"පෙට්ටියට දමන්න", ta:"பெட்டியில் வைக்கவும்"},
+    {id:"put_n", ja:"{n}個入れる", en:"Put in {n} pieces", vi:"Cho vào {n} cái", th:"ใส่ {n} ชิ้น", hi:"{n} टुकड़े डालें", si:"කෑලි {n}ක් දමන්න", ta:"{n} துண்டுகளை வைக்கவும்", qty:true},
+    {id:"label", ja:"ラベルを貼る", en:"Apply the label", vi:"Dán nhãn", th:"ติดฉลาก", hi:"लेबल लगाएं", si:"ලේබලය අලවන්න", ta:"லேபிள் ஒட்டவும்"},
+    {id:"close_lid", ja:"ふたを閉じる", en:"Close the lid", vi:"Đậy nắp", th:"ปิดฝา", hi:"ढक्कन बंद करें", si:"පියන වහන්න", ta:"மூடியை மூடவும்"},
+    {id:"check_weight", ja:"重さを確認する", en:"Check the weight", vi:"Kiểm tra trọng lượng", th:"ตรวจสอบน้ำหนัก", hi:"वजन जांचें", si:"බර පරීක්ෂා කරන්න", ta:"எடையைச் சரிபார்க்கவும்"},
+    {id:"wipe", ja:"きれいに拭く", en:"Wipe clean", vi:"Lau sạch", th:"เช็ดให้สะอาด", hi:"साफ पोंछें", si:"පිරිසිදුව පිසදමන්න", ta:"சுத்தமாகத் துடைக்கவும்"},
+    {id:"arrange", ja:"きれいに並べる", en:"Arrange neatly", vi:"Sắp xếp gọn gàng", th:"จัดเรียงให้เรียบร้อย", hi:"करीने से लगाएं", si:"පිළිවෙලට තබන්න", ta:"நேர்த்தியாக அடுக்கவும்"},
+    {id:"count", ja:"数を数える", en:"Count the number", vi:"Đếm số lượng", th:"นับจำนวน", hi:"गिनती करें", si:"ගණන ගණන් කරන්න", ta:"எண்ணிக்கையை எண்ணவும்"}
+  ]},
+  {name:"🔍 ひんしつ", items:[
+    {id:"check", ja:"確認する", en:"Check", vi:"Kiểm tra", th:"ตรวจสอบ", hi:"जांचें", si:"පරීක්ෂා කරන්න", ta:"சரிபார்க்கவும்"},
+    {id:"defect_here", ja:"不良品はここへ", en:"Defective items go here", vi:"Hàng lỗi để ở đây", th:"ของเสียวางตรงนี้", hi:"खराब माल यहां रखें", si:"දෝෂ සහිත මෙතැනට", ta:"குறைபாடுள்ளவை இங்கே"},
+    {id:"check_scratch", ja:"きずをチェック", en:"Check for scratches", vi:"Kiểm tra vết xước", th:"ตรวจรอยขีดข่วน", hi:"खरोंच जांचें", si:"සීරීම් පරීක්ෂා කරන්න", ta:"கீறல்களைச் சரிபார்க்கவும்"}
+  ]},
+  {name:"⚠️ あんぜん", items:[
+    {id:"danger", ja:"危険 注意", en:"Danger - Caution", vi:"Nguy hiểm - Chú ý", th:"อันตราย ระวัง", hi:"खतरा सावधान", si:"අනතුරු පරිස්සමින්", ta:"ஆபத்து கவனம்", danger:true},
+    {id:"slowly", ja:"ゆっくり", en:"Slowly", vi:"Từ từ", th:"ช้าๆ", hi:"धीरे", si:"හෙමින්", ta:"மெதுவாக"},
+    {id:"stop_machine", ja:"機械を止める", en:"Stop the machine", vi:"Dừng máy", th:"หยุดเครื่อง", hi:"मशीन बंद करें", si:"යන්ත්‍රය නවත්වන්න", ta:"இயந்திரத்தை நிறுத்தவும்", danger:true},
+    {id:"no_touch", ja:"ここに触らない", en:"Do not touch here", vi:"Không chạm vào đây", th:"ห้ามสัมผัสตรงนี้", hi:"यहां न छुएं", si:"මෙතැන අල්ලන්න එපා", ta:"இங்கே தொடாதீர்கள்", danger:true}
+  ]},
+  {name:"🔔 あいず", items:[
+    {id:"done", ja:"完成", en:"Done", vi:"Hoàn thành", th:"เสร็จแล้ว", hi:"पूरा हुआ", si:"අවසන්", ta:"முடிந்தது"},
+    {id:"wait", ja:"待つ", en:"Wait", vi:"Chờ", th:"รอ", hi:"रुकें", si:"රැඳී සිටින්න", ta:"காத்திருக்கவும்"},
+    {id:"call_leader", ja:"リーダーを呼ぶ", en:"Call the leader", vi:"Gọi trưởng nhóm", th:"เรียกหัวหน้า", hi:"लीडर को बुलाएं", si:"නායකයාට කතා කරන්න", ta:"தலைவரை அழைக்கவும்"},
+    {id:"break", ja:"休憩", en:"Break time", vi:"Giải lao", th:"พักเบรก", hi:"विश्राम", si:"විවේකය", ta:"ஓய்வு"}
+  ]}
+];
+
+/* フレーズをidで引けるように索引化 */
+var PMAP = {};
+GROUPS.forEach(function(g){ g.items.forEach(function(it){ PMAP[it.id]=it; }); });
+
+/* ---- 状態 ---- */
+var STORE_KEY = "genba_manual_v1";
+var state = load();          // {title, steps:[{img,phrases:[],qty,note}]}
+var editing = null;          // 編集中インデックス(null=新規)
+var draft = {img:"", phrases:[], qty:"", note:""};
+var curLang = "ja";
+var curStep = 0;
+
+function load(){
+  try{
+    var s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if(s && s.steps) return s;
+  }catch(e){}
+  return {title:"", steps:[]};
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+/* ============ 画面切替 ============ */
+var isViewMode = false;
+document.getElementById("modeBtn").onclick = function(){
+  isViewMode = !isViewMode;
+  document.getElementById("createMode").style.display = isViewMode ? "none":"block";
+  document.getElementById("viewMode").style.display   = isViewMode ? "block":"none";
+  this.textContent = isViewMode ? "✎ 作成モード" : "▶ 作業者モード";
+  document.getElementById("subttl").textContent = isViewMode ? "えらんで すすむだけ" : "写真でつたわる作業手順";
+  if(isViewMode){ showLangPick(); }
+};
+
+/* ============ 作成モード：一覧描画 ============ */
+var titleInput = document.getElementById("manualTitle");
+titleInput.value = state.title || "";
+titleInput.oninput = function(){ state.title = this.value; save(); };
+
+function renderSteps(){
+  var ul = document.getElementById("stepList");
+  ul.innerHTML = "";
+  if(state.steps.length === 0){
+    ul.innerHTML = '<li class="empty">まだステップがありません。<br>下の「＋ ステップを追加する」から始めましょう😊</li>';
+    return;
+  }
+  state.steps.forEach(function(st, i){
+    var li = document.createElement("li");
+    li.className = "stepitem";
+    var chips = st.phrases.map(function(pid){
+      var p = PMAP[pid]; if(!p) return "";
+      var txt = p.ja.replace("{n}", st.qty||"○");
+      var cls = p.qty ? "chip q" : "chip";
+      return '<span class="'+cls+'">'+esc(txt)+'</span>';
+    }).join("");
+    li.innerHTML =
+      '<div class="no">'+(i+1)+'</div>'+
+      (st.img ? '<img src="'+st.img+'">' : '<img>')+
+      '<div class="body">'+
+        '<div class="chips">'+chips+'</div>'+
+        (st.note ? '<div class="note">🗒️ '+esc(st.note)+'</div>' : '')+
+        '<div class="rowbtns">'+
+          '<button data-up="'+i+'">↑</button>'+
+          '<button data-down="'+i+'">↓</button>'+
+          '<button data-edit="'+i+'">✎ なおす</button>'+
+          '<button class="del" data-del="'+i+'">削除</button>'+
+        '</div>'+
+      '</div>';
+    ul.appendChild(li);
+  });
+  ul.querySelectorAll("[data-edit]").forEach(function(b){ b.onclick=function(){ openEditor(+b.dataset.edit); }; });
+  ul.querySelectorAll("[data-del]").forEach(function(b){ b.onclick=function(){ if(confirm("このステップを削除しますか？")){ state.steps.splice(+b.dataset.del,1); save(); renderSteps(); } }; });
+  ul.querySelectorAll("[data-up]").forEach(function(b){ b.onclick=function(){ move(+b.dataset.up,-1); }; });
+  ul.querySelectorAll("[data-down]").forEach(function(b){ b.onclick=function(){ move(+b.dataset.down,1); }; });
+}
+function move(i,d){
+  var j=i+d; if(j<0||j>=state.steps.length) return;
+  var t=state.steps[i]; state.steps[i]=state.steps[j]; state.steps[j]=t;
+  save(); renderSteps();
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+/* ============ ステップ編集シート ============ */
+var editorEl = document.getElementById("editor");
+document.getElementById("addStepBtn").onclick = function(){ openEditor(null); };
+document.getElementById("closeEditor").onclick = closeEditor;
+editorEl.onclick = function(e){ if(e.target===editorEl) closeEditor(); };
+
+function buildPhrasePicker(){
+  var host = document.getElementById("phraseGroups");
+  host.innerHTML = "";
+  GROUPS.forEach(function(g){
+    var wrap = document.createElement("div");
+    wrap.className = "grp";
+    var grid = '<div class="phrasegrid">';
+    g.items.forEach(function(it){
+      grid += '<span class="pchip" data-pid="'+it.id+'">'+esc(it.ja)+'</span>';
+    });
+    grid += '</div>';
+    wrap.innerHTML = '<div class="gttl">'+g.name+'</div>'+grid;
+    host.appendChild(wrap);
+  });
+  host.querySelectorAll(".pchip").forEach(function(ch){
+    ch.onclick = function(){
+      var pid = ch.dataset.pid;
+      var idx = draft.phrases.indexOf(pid);
+      if(idx>=0){ draft.phrases.splice(idx,1); ch.classList.remove("on"); }
+      else { draft.phrases.push(pid); ch.classList.add("on"); }
+      refreshQtyVisible();
+    };
+  });
+}
+function refreshQtyVisible(){
+  var needQty = draft.phrases.some(function(pid){ return PMAP[pid] && PMAP[pid].qty; });
+  document.getElementById("qtyGrp").style.display = needQty ? "block":"none";
+}
+function openEditor(idx){
+  editing = idx;
+  if(idx===null){
+    draft = {img:"", phrases:[], qty:"", note:""};
+    document.getElementById("editorTitle").textContent = "ステップを追加";
+  }else{
+    var st = state.steps[idx];
+    draft = {img:st.img, phrases:st.phrases.slice(), qty:st.qty||"", note:st.note||""};
+    document.getElementById("editorTitle").textContent = "ステップ "+(idx+1)+" をなおす";
+  }
+  buildPhrasePicker();
+  // 復元
+  var pv = document.getElementById("prevImg");
+  if(draft.img){ pv.src=draft.img; pv.style.display="block"; } else { pv.style.display="none"; }
+  document.getElementById("qtyInput").value = draft.qty;
+  document.getElementById("noteInput").value = draft.note;
+  document.getElementById("phraseGroups").querySelectorAll(".pchip").forEach(function(ch){
+    if(draft.phrases.indexOf(ch.dataset.pid)>=0) ch.classList.add("on");
+  });
+  refreshQtyVisible();
+  editorEl.classList.add("on");
+}
+function closeEditor(){ editorEl.classList.remove("on"); }
+
+document.getElementById("qtyInput").oninput = function(){ draft.qty = this.value; };
+document.getElementById("noteInput").oninput = function(){ draft.note = this.value; };
+
+/* ---- 写真：Canvasで1280px/JPEG化(サイズチェックは入れない) ---- */
+document.getElementById("photoInput").onchange = function(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  resizeImage(file, function(dataUrl){
+    draft.img = dataUrl;
+    var pv = document.getElementById("prevImg");
+    pv.src = dataUrl; pv.style.display = "block";
+  });
+  this.value = "";
+};
+function resizeImage(file, cb){
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      var max = 1280, w = img.width, h = img.height;
+      if(w > h){ if(w > max){ h = Math.round(h*max/w); w = max; } }
+      else { if(h > max){ w = Math.round(w*max/h); h = max; } }
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      cb(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---- 保存 ---- */
+document.getElementById("saveStep").onclick = function(){
+  if(!draft.img && draft.phrases.length===0){
+    alert("写真か、やることボタンを1つは選んでください😊");
+    return;
+  }
+  var st = {img:draft.img, phrases:draft.phrases.slice(), qty:draft.qty, note:draft.note};
+  if(editing===null) state.steps.push(st);
+  else state.steps[editing] = st;
+  save(); renderSteps(); closeEditor();
+};
+
+/* ============ バックアップ 保存 / 読み込み ============ */
+document.getElementById("exportBtn").onclick = function(){
+  var blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.title||"genba-manual")+".json";
+  a.click();
+};
+document.getElementById("importBtn").onclick = function(){ document.getElementById("importFile").click(); };
+document.getElementById("importFile").onchange = function(e){
+  var file = e.target.files[0]; if(!file) return;
+  var r = new FileReader();
+  r.onload = function(ev){
+    try{
+      var s = JSON.parse(ev.target.result);
+      if(s && s.steps){ state = s; save(); titleInput.value = state.title||""; renderSteps(); alert("読み込みました👍"); }
+      else alert("ファイルの形式がちがうようです");
+    }catch(err){ alert("読み込みに失敗しました"); }
+  };
+  r.readAsText(file);
+  this.value = "";
+};
+
+/* ============ 閲覧(作業者)モード ============ */
+function showLangPick(){
+  document.getElementById("langPickScreen").style.display = "block";
+  document.getElementById("viewerScreen").style.display = "none";
+  var host = document.getElementById("langPick");
+  host.innerHTML = "";
+  LANGS.forEach(function(l){
+    var b = document.createElement("button");
+    b.className = "langbtn";
+    b.innerHTML = '<span class="flg">'+l.flag+'</span>'+l.label;
+    b.onclick = function(){ curLang = l.code; curStep = 0; startViewer(); };
+    host.appendChild(b);
+  });
+}
+document.getElementById("langBack").onclick = showLangPick;
+
+function startViewer(){
+  if(state.steps.length===0){
+    document.getElementById("langPickScreen").style.display="none";
+    document.getElementById("viewerScreen").style.display="block";
+    document.getElementById("stageArea").innerHTML =
+      '<div class="empty">まだ手順が登録されていません。<br>作成モードで作ってください🙂</div>';
+    document.getElementById("prog").textContent="";
+    return;
+  }
+  document.getElementById("langPickScreen").style.display="none";
+  document.getElementById("viewerScreen").style.display="block";
+  renderStage();
+}
+function t(key){ return UI[key][curLang] || UI[key].ja; }
+
+function renderStage(){
+  var area = document.getElementById("stageArea");
+  var total = state.steps.length;
+
+  if(curStep >= total){  // 完了画面
+    document.getElementById("prog").textContent = total+" / "+total;
+    area.innerHTML =
+      '<div class="stage done-screen">'+
+        '<div class="big">'+esc(t("finishBig"))+'</div>'+
+        '<div class="thx">'+esc(t("thanks"))+'</div>'+
+        '<button id="restartBtn">'+esc(t("restart"))+'</button>'+
+      '</div>';
+    document.getElementById("restartBtn").onclick = function(){ curStep=0; renderStage(); };
+    return;
+  }
+
+  document.getElementById("prog").textContent = (curStep+1)+" / "+total;
+  var st = state.steps[curStep];
+  var lines = st.phrases.map(function(pid){
+    var p = PMAP[pid]; if(!p) return "";
+    var txt = (p[curLang]||p.ja).replace("{n}", st.qty||"");
+    var sub = (curLang!=="ja") ? '<div class="subja">'+esc(p.ja.replace("{n}",st.qty||""))+'</div>' : '';
+    return '<div class="lineitem'+(p.danger?" danger":"")+'">'+ (p.danger?"⚠️ ":"") + esc(txt)+'</div>'+sub;
+  }).join("");
+
+  area.innerHTML =
+    '<div class="stage">'+
+      '<div class="stepno">'+(curStep+1)+' / '+total+'</div>'+
+      (st.img ? '<img src="'+st.img+'">' : '')+
+      '<div class="lines">'+lines+'</div>'+
+      (st.note ? '<div class="vnote">🗒️ '+esc(st.note)+'</div>' : '')+
+    '</div>'+
+    '<button class="nextbtn" id="nextBtn">'+esc(t("next"))+'</button>';
+
+  document.getElementById("nextBtn").onclick = function(){ curStep++; renderStage(); };
+}
+
+/* ============ 初期描画 ============ */
+renderSteps();
+</script>
+</body>
+</html>
