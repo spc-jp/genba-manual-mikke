@@ -24,7 +24,7 @@
     background:var(--navy);color:#fff;padding:12px 16px;
     display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;
   }
-  header .ttl{font-size:17px;font-weight:700;letter-spacing:.02em;}
+  header .ttl{font-size:17px;font-weight:700;letter-spacing:.02em;cursor:pointer;}
   header .ttl small{display:block;font-size:11px;color:#c7d0e8;font-weight:400;margin-top:2px;}
   .modebtn{
     background:var(--gold);color:#3a2e00;border:none;border-radius:999px;
@@ -173,7 +173,7 @@
 <body>
 
 <header>
-  <div class="ttl">現場マニュアルみっけ<small id="subttl">写真でつたわる作業手順</small></div>
+  <div class="ttl" id="homeTitle">現場マニュアルみっけ<small id="subttl">写真でつたわる作業手順</small></div>
   <div class="headbtns">
     <button class="iconbtn" id="helpBtn" title="使い方">❓</button>
     <button class="iconbtn" id="settingBtn" title="設定">⚙️</button>
@@ -433,6 +433,21 @@ document.getElementById("helpBtn").onclick = function(){ helpEl.classList.add("o
 document.getElementById("closeHelp").onclick = function(){ helpEl.classList.remove("on"); };
 helpEl.onclick = function(e){ if(e.target===helpEl) helpEl.classList.remove("on"); };
 
+/* ============ ヘッダーのタイトルを押したら、今いるモードの先頭に戻る ============ */
+document.getElementById("homeTitle").onclick = function(){
+  // 開いているシートがあれば閉じる
+  settingEl.classList.remove("on");
+  helpEl.classList.remove("on");
+  document.getElementById("editor").classList.remove("on");
+  if(isViewMode){
+    // 作業者モード：言語えらびの画面に戻す
+    curStep = 0;
+    showLangPick();
+  }
+  // どちらのモードでも、画面のいちばん上へ
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+
 /* ============ 作成モード：一覧描画 ============ */
 var titleInput = document.getElementById("manualTitle");
 titleInput.value = state.title || "";
@@ -611,12 +626,12 @@ document.getElementById("importFile").onchange = function(e){
 var DEMO = {
   title:"化粧品雑貨 加工・箱詰め工程",
   steps:[
-    {img:"", phrases:["wash_hands","gloves","mask"], qty:"", note:"クリーンな状態で始めましょう"},
-    {img:"", phrases:["check_scratch","check"], qty:"", note:"小さなキズも見のがさない"},
-    {img:"", phrases:["wipe"], qty:"", note:"容器の表面をやさしく拭く"},
-    {img:"", phrases:["put_n","arrange"], qty:"12", note:"向きをそろえて並べる"},
-    {img:"", phrases:["label","close_lid"], qty:"", note:"ラベルはまっすぐ貼る"},
-    {img:"", phrases:["count","done","call_leader"], qty:"", note:"数がそろったらリーダーへ報告"}
+    {img:"demo1.jpg", phrases:["wash_hands","gloves","mask"], qty:"", note:"クリーンな状態で始めましょう"},
+    {img:"demo2.jpg", phrases:["check_scratch","check"], qty:"", note:"小さなキズも見のがさない"},
+    {img:"demo3.jpg", phrases:["wipe"], qty:"", note:"容器の表面をやさしく拭く"},
+    {img:"demo4.jpg", phrases:["put_n","arrange"], qty:"12", note:"向きをそろえて並べる"},
+    {img:"demo5.jpg", phrases:["label","close_lid"], qty:"", note:"ラベルはまっすぐ貼る"},
+    {img:"demo6.jpg", phrases:["count","done","call_leader"], qty:"", note:"数がそろったらリーダーへ報告"}
   ]
 };
 
