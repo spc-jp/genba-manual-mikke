@@ -101,6 +101,11 @@
   .setbtn .sub{display:block;font-size:12px;color:#8a90a0;font-weight:400;margin-top:3px;}
   .setbtn.gold{border-color:var(--gold);background:#fffdf3;color:#7a5f00;}
   .setbtn.danger{border-color:#f0c9c9;color:var(--danger);}
+  .pdflangrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .pdflangrow .pdflabel{font-size:13px;color:#4a5268;font-weight:700;}
+  .pdflangrow select{
+    flex:1;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#1a1f2e;
+  }
 
   /* 使い方シート */
   .usebox{font-size:14px;color:#333;line-height:1.9;}
@@ -168,6 +173,36 @@
     background:var(--navy);color:#fff;border:none;border-radius:12px;padding:14px 24px;font-size:16px;font-weight:700;cursor:pointer;
   }
   .empty{text-align:center;color:#98a;padding:30px 10px;font-size:14px;line-height:1.8;}
+
+  /* ============ 印刷(PDF)用 ============ */
+  #printArea{display:none;}
+  @media print{
+    /* 画面用のパーツはすべて隠し、印刷エリアだけ出す */
+    header, #createMode, #viewMode, .modal{display:none !important;}
+    #printArea{display:block !important;}
+    body{background:#fff;}
+    @page{size:A4;margin:12mm;}
+    .p-title{font-size:20px;font-weight:800;color:#223670;text-align:center;margin:0 0 4px;}
+    .p-subtitle{font-size:12px;color:#666;text-align:center;margin:0 0 14px;}
+    .p-page{page-break-after:always;}
+    .p-page:last-child{page-break-after:auto;}
+    .p-step{
+      border:1.5px solid #223670;border-radius:10px;padding:12px;margin-bottom:14px;
+      display:flex;gap:14px;page-break-inside:avoid;
+    }
+    .p-step .p-no{
+      min-width:40px;height:40px;border-radius:50%;background:#223670;color:#fff;
+      display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:0 0 auto;
+    }
+    .p-step img{width:150px;height:113px;object-fit:cover;border-radius:8px;background:#eef1f7;flex:0 0 auto;}
+    .p-step .p-body{flex:1;min-width:0;}
+    .p-line{margin-bottom:8px;line-height:1.4;}
+    .p-line .p-ja{font-size:16px;font-weight:700;color:#1a1f2e;}
+    .p-line .p-tr{font-size:16px;font-weight:700;color:#223670;}
+    .p-line.p-danger .p-ja, .p-line.p-danger .p-tr{color:#d64545;}
+    .p-note{font-size:12px;color:#556;margin-top:6px;background:#f4f6fb;border-radius:6px;padding:6px 8px;}
+    .p-foot{font-size:10px;color:#999;text-align:center;margin-top:6px;}
+  }
 </style>
 </head>
 <body>
@@ -279,6 +314,17 @@
     </div>
 
     <div class="setgrp">
+      <div class="gttl">📄 紙・PDFで出す</div>
+      <div class="pdflangrow">
+        <span class="pdflabel">言語</span>
+        <select id="pdfLangSel"></select>
+      </div>
+      <button class="setbtn" id="pdfBtn">📄 写真つきマニュアルをPDFにする
+        <span class="sub">日本語＋選んだ言語の2段表示・1ページ2ステップ。壁貼り／紙提出／補助金の控えに</span>
+      </button>
+    </div>
+
+    <div class="setgrp">
       <div class="gttl">💾 データの保存・引っ越し</div>
       <button class="setbtn" id="exportBtn">💾 バックアップ保存
         <span class="sub">作った手順を1ファイルに書き出します（控え・端末の引っ越し用）</span>
@@ -326,6 +372,9 @@
     </div>
   </div>
 </div>
+
+<!-- ============ 印刷(PDF)用エリア：ふだんは非表示 ============ -->
+<div id="printArea"></div>
 
 <script>
 /* ============================================================
@@ -446,6 +495,76 @@ document.getElementById("homeTitle").onclick = function(){
   }
   // どちらのモードでも、画面のいちばん上へ
   window.scrollTo({top:0, behavior:"smooth"});
+};
+
+/* ============ PDF出力(日本語＋選んだ1言語・1ページ2ステップ) ============ */
+/* 言語プルダウンを作る(日本語は常に上段なので、選べるのは日本語以外) */
+(function buildPdfLangSelect(){
+  var sel = document.getElementById("pdfLangSel");
+  LANGS.forEach(function(l){
+    if(l.code === "ja") return; // 日本語は上段固定
+    var op = document.createElement("option");
+    op.value = l.code;
+    op.textContent = l.flag + " " + l.label;
+    sel.appendChild(op);
+  });
+  sel.value = "vi"; // 初期はベトナム語
+})();
+
+function buildPrintHtml(lang){
+  var langObj = LANGS.filter(function(l){ return l.code===lang; })[0];
+  var langName = langObj ? langObj.label : lang;
+  var title = state.title || "作業マニュアル";
+  var today = new Date();
+  var ymd = today.getFullYear()+"年"+(today.getMonth()+1)+"月"+today.getDate()+"日";
+
+  // ステップHTMLを作る
+  var stepsHtml = state.steps.map(function(st, i){
+    var lines = st.phrases.map(function(pid){
+      var p = PMAP[pid]; if(!p) return "";
+      var ja = p.ja.replace("{n}", st.qty||"");
+      var tr = (p[lang]||p.ja).replace("{n}", st.qty||"");
+      var dcls = p.danger ? " p-danger" : "";
+      var mark = p.danger ? "⚠️ " : "";
+      return '<div class="p-line'+dcls+'">'+
+               '<div class="p-ja">'+mark+esc(ja)+'</div>'+
+               '<div class="p-tr">'+mark+esc(tr)+'</div>'+
+             '</div>';
+    }).join("");
+    return '<div class="p-step">'+
+        '<div class="p-no">'+(i+1)+'</div>'+
+        (st.img ? '<img src="'+st.img+'">' : '<img>')+
+        '<div class="p-body">'+
+          lines+
+          (st.note ? '<div class="p-note">🗒️ '+esc(st.note)+'</div>' : '')+
+        '</div>'+
+      '</div>';
+  });
+
+  // 2ステップごとにページで区切る
+  var pages = "";
+  for(var i=0; i<stepsHtml.length; i+=2){
+    var pair = stepsHtml.slice(i, i+2).join("");
+    var head = (i===0)
+      ? '<div class="p-title">'+esc(title)+'</div>'+
+        '<div class="p-subtitle">日本語 ／ '+esc(langName)+'　作成日: '+ymd+'</div>'
+      : '';
+    pages += '<div class="p-page">'+head+pair+
+             '<div class="p-foot">現場マニュアルみっけ</div></div>';
+  }
+  return pages;
+}
+
+document.getElementById("pdfBtn").onclick = function(){
+  if(state.steps.length===0){
+    alert("先にステップを作るか、デモデータを入れてください😊");
+    return;
+  }
+  var lang = document.getElementById("pdfLangSel").value;
+  document.getElementById("printArea").innerHTML = buildPrintHtml(lang);
+  settingEl.classList.remove("on");
+  // 少し待ってから印刷ダイアログを開く(描画を待つ)
+  setTimeout(function(){ window.print(); }, 300);
 };
 
 /* ============ 作成モード：一覧描画 ============ */
