@@ -143,6 +143,19 @@
   .qtyrow{display:flex;align-items:center;gap:10px;margin-top:10px;}
   .qtyrow input{width:90px;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;}
   .noteinput{width:100%;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:4px;min-height:56px;}
+  .translatebtn{
+    width:100%;margin-top:8px;border:1px solid var(--navy);background:#eef3ff;color:var(--navy);
+    border-radius:10px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .translatebtn:disabled{opacity:.6;cursor:default;}
+  .transresult{margin-top:8px;}
+  .transresult .trow{
+    display:flex;gap:8px;align-items:flex-start;font-size:14px;
+    padding:8px 10px;background:#f6f8fc;border-radius:8px;margin-top:6px;
+  }
+  .transresult .trow .flag{flex:0 0 auto;}
+  .transresult .trow .txt{flex:1;color:#1a1f2e;line-height:1.5;}
+  .transresult .tinfo{font-size:12px;color:#8a90a0;margin-top:6px;}
   .savestep{
     width:100%;background:var(--ok);color:#fff;border:none;border-radius:12px;
     padding:15px;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;
@@ -300,6 +313,8 @@
     <div class="grp">
       <div class="gttl">🗒️ メモ（日本語・任意）</div>
       <textarea class="noteinput" id="noteInput" placeholder="補足があれば（例：ふたはカチッと音がするまで）"></textarea>
+      <button class="translatebtn" id="translateBtn">🌏 このメモを自動ほんやく（Pro）</button>
+      <div class="transresult" id="transResult"></div>
     </div>
 
     <button class="savestep" id="saveStep">✓ このステップを保存</button>
@@ -412,6 +427,24 @@ var LANGS = [
   {code:"ta", flag:"🇮🇳", label:"தமிழ்"}
 ];
 
+/* ============================================================
+   ★Pro版（自動ほんやく）の設定
+   ここに、あとで作るCloudflare WorkersのURLを入れます。
+   例）https://genba-honyaku.あなたの名前.workers.dev
+   空のままだと、翻訳ボタンは「準備中」の案内を出します（安全）。
+   ============================================================ */
+var TRANSLATE_API_URL = "https://genba-manual-mikke.yymmatsu.workers.dev";  // ← Cloudflare WorkersのURL
+
+/* 翻訳したい言語（日本語をもとに、この6言語へ翻訳する） */
+var TRANSLATE_TARGETS = [
+  {code:"en", name:"English"},
+  {code:"vi", name:"Vietnamese"},
+  {code:"th", name:"Thai"},
+  {code:"hi", name:"Hindi"},
+  {code:"si", name:"Sinhala"},
+  {code:"ta", name:"Tamil"}
+];
+
 /* ---- UIラベル(作業者画面) ---- */
 var UI = {
   next:  {ja:"できた！つぎへ", en:"Done! Next", vi:"Xong! Tiếp", th:"เสร็จ! ต่อไป", hi:"हो गया! आगे", si:"හරි! ඊළඟ", ta:"முடிந்தது! அடுத்து"},
@@ -467,7 +500,7 @@ GROUPS.forEach(function(g){ g.items.forEach(function(it){ PMAP[it.id]=it; }); })
 var STORE_KEY = "genba_manual_v1";
 var state = load();          // {title, steps:[{img,phrases:[],qty,note}]}
 var editing = null;          // 編集中インデックス(null=新規)
-var draft = {img:"", phrases:[], qty:"", note:""};
+var draft = {img:"", phrases:[], qty:"", note:"", transNote:null};
 var curLang = "ja";
 var curStep = 0;
 
@@ -551,12 +584,19 @@ function buildPrintHtml(lang){
                '<div class="p-tr">'+mark+esc(tr)+'</div>'+
              '</div>';
     }).join("");
+    // メモ：日本語＋（翻訳があれば）選択言語
+    var noteHtml = "";
+    if(st.note){
+      var trNote = (st.transNote && st.transNote[lang]) ? st.transNote[lang] : "";
+      noteHtml = '<div class="p-note">🗒️ '+esc(st.note)+
+                 (trNote ? '<br>'+esc(trNote) : '')+'</div>';
+    }
     return '<div class="p-step">'+
         '<div class="p-no">'+(i+1)+'</div>'+
         (st.img ? '<img src="'+st.img+'">' : '<img>')+
         '<div class="p-body">'+
           lines+
-          (st.note ? '<div class="p-note">🗒️ '+esc(st.note)+'</div>' : '')+
+          noteHtml+
         '</div>'+
       '</div>';
   });
@@ -672,11 +712,11 @@ function refreshQtyVisible(){
 function openEditor(idx){
   editing = idx;
   if(idx===null){
-    draft = {img:"", phrases:[], qty:"", note:""};
+    draft = {img:"", phrases:[], qty:"", note:"", transNote:null};
     document.getElementById("editorTitle").textContent = "ステップを追加";
   }else{
     var st = state.steps[idx];
-    draft = {img:st.img, phrases:st.phrases.slice(), qty:st.qty||"", note:st.note||""};
+    draft = {img:st.img, phrases:st.phrases.slice(), qty:st.qty||"", note:st.note||"", transNote:st.transNote||null};
     document.getElementById("editorTitle").textContent = "ステップ "+(idx+1)+" をなおす";
   }
   buildPhrasePicker();
@@ -685,6 +725,7 @@ function openEditor(idx){
   if(draft.img){ pv.src=draft.img; pv.style.display="block"; } else { pv.style.display="none"; }
   document.getElementById("qtyInput").value = draft.qty;
   document.getElementById("noteInput").value = draft.note;
+  renderTransNote();
   document.getElementById("phraseGroups").querySelectorAll(".pchip").forEach(function(ch){
     if(draft.phrases.indexOf(ch.dataset.pid)>=0) ch.classList.add("on");
   });
@@ -694,7 +735,69 @@ function openEditor(idx){
 function closeEditor(){ editorEl.classList.remove("on"); }
 
 document.getElementById("qtyInput").oninput = function(){ draft.qty = this.value; };
-document.getElementById("noteInput").oninput = function(){ draft.note = this.value; };
+document.getElementById("noteInput").oninput = function(){
+  draft.note = this.value;
+  // メモが変わったら前の翻訳は古くなるので消す
+  if(draft.transNote){ draft.transNote = null; renderTransNote(); }
+};
+
+/* ---- Pro版：自動ほんやく ---- */
+function renderTransNote(){
+  var box = document.getElementById("transResult");
+  if(!draft.transNote){ box.innerHTML = ""; return; }
+  var rows = TRANSLATE_TARGETS.map(function(t){
+    var lang = LANGS.filter(function(l){return l.code===t.code;})[0];
+    var flag = lang ? lang.flag : "🌏";
+    var txt = draft.transNote[t.code] || "";
+    return '<div class="trow"><span class="flag">'+flag+'</span><span class="txt">'+esc(txt)+'</span></div>';
+  }).join("");
+  box.innerHTML = rows + '<div class="tinfo">✅ ほんやくを保存すると、作業者モードでこの言語で表示されます</div>';
+}
+
+document.getElementById("translateBtn").onclick = function(){
+  var text = (draft.note||"").trim();
+  if(!text){
+    alert("さきにメモ（日本語）を入力してください😊");
+    return;
+  }
+  // Workersのアドレスがまだ設定されていない場合（1ステップ目の状態）
+  if(!TRANSLATE_API_URL){
+    alert("自動ほんやくは Pro版の機能です🌏\n\nこの機能を使うには、翻訳サーバー（Cloudflare Workers）の設定が必要です。次のステップで用意します。\n\n※今はまだ準備中のため、動きません。");
+    return;
+  }
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = "🌏 ほんやく中…";
+  translateNote(text).then(function(result){
+    draft.transNote = result;
+    renderTransNote();
+    btn.disabled = false;
+    btn.textContent = "🌏 このメモを自動ほんやく（Pro）";
+  }).catch(function(err){
+    alert("ほんやくに失敗しました。時間をおいて、もう一度お試しください🙏\n（"+err.message+"）");
+    btn.disabled = false;
+    btn.textContent = "🌏 このメモを自動ほんやく（Pro）";
+  });
+};
+
+/* Workersを呼んで、6言語の翻訳をまとめて受け取る */
+function translateNote(text){
+  return fetch(TRANSLATE_API_URL, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({
+      text: text,
+      targets: TRANSLATE_TARGETS.map(function(t){ return {code:t.code, name:t.name}; })
+    })
+  }).then(function(res){
+    if(!res.ok) throw new Error("サーバー応答エラー "+res.status);
+    return res.json();
+  }).then(function(data){
+    // data は {en:"...", vi:"...", ...} の形を想定
+    if(!data || typeof data !== "object") throw new Error("形式エラー");
+    return data;
+  });
+}
 
 /* ---- 写真：Canvasで1280px/JPEG化(サイズチェックは入れない) ---- */
 document.getElementById("photoInput").onchange = function(e){
@@ -731,7 +834,7 @@ document.getElementById("saveStep").onclick = function(){
     alert("写真か、やることボタンを1つは選んでください😊");
     return;
   }
-  var st = {img:draft.img, phrases:draft.phrases.slice(), qty:draft.qty, note:draft.note};
+  var st = {img:draft.img, phrases:draft.phrases.slice(), qty:draft.qty, note:draft.note, transNote:draft.transNote||null};
   if(editing===null) state.steps.push(st);
   else state.steps[editing] = st;
   save(); renderSteps(); closeEditor();
@@ -852,12 +955,22 @@ function renderStage(){
     return '<div class="lineitem'+(p.danger?" danger":"")+'">'+ (p.danger?"⚠️ ":"") + esc(txt)+'</div>'+sub;
   }).join("");
 
+  // メモの表示：選んだ言語の翻訳があればそれを、なければ日本語を出す
+  var noteHtml = "";
+  if(st.note){
+    var showNote = st.note;
+    if(curLang!=="ja" && st.transNote && st.transNote[curLang]){
+      showNote = st.transNote[curLang];
+    }
+    noteHtml = '<div class="vnote">🗒️ '+esc(showNote)+'</div>';
+  }
+
   area.innerHTML =
     '<div class="stage">'+
       '<div class="stepno">'+(curStep+1)+' / '+total+'</div>'+
       (st.img ? '<img src="'+st.img+'">' : '')+
       '<div class="lines">'+lines+'</div>'+
-      (st.note ? '<div class="vnote">🗒️ '+esc(st.note)+'</div>' : '')+
+      noteHtml+
     '</div>'+
     '<button class="nextbtn" id="nextBtn">'+esc(t("next"))+'</button>';
 
