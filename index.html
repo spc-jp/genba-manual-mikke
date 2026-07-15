@@ -30,6 +30,13 @@
     background:var(--gold);color:#3a2e00;border:none;border-radius:999px;
     padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;
   }
+  .headbtns{display:flex;align-items:center;gap:8px;}
+  .iconbtn{
+    background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);
+    border-radius:10px;width:38px;height:38px;font-size:18px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:0;line-height:1;
+  }
+  .iconbtn:active{background:rgba(255,255,255,.25);}
   .wrap{max-width:640px;margin:0 auto;padding:16px;}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;}
   .hint{font-size:13px;color:#6b7280;line-height:1.7;}
@@ -68,6 +75,8 @@
     flex:1;border:1px solid var(--navy);background:#fff;color:var(--navy);
     border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;
   }
+  .toolbtns.demorow{margin-top:8px;}
+  .toolbtns.demorow button{border-color:var(--gold);color:#7a5f00;background:#fffdf3;}
 
   /* エディタ(モーダル) */
   .modal{
@@ -80,6 +89,27 @@
     padding:18px 16px 24px;max-height:92vh;overflow:auto;
   }
   .sheet h3{margin:0 0 12px;color:var(--navy);font-size:16px;}
+
+  /* 設定シートのボタン(縦積み) */
+  .setgrp{margin-bottom:18px;}
+  .setgrp .gttl{font-size:13px;font-weight:700;color:#4a5268;margin-bottom:8px;}
+  .setbtn{
+    width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;
+    padding:14px;font-size:15px;font-weight:700;cursor:pointer;text-align:left;
+    margin-bottom:8px;color:#1a1f2e;
+  }
+  .setbtn .sub{display:block;font-size:12px;color:#8a90a0;font-weight:400;margin-top:3px;}
+  .setbtn.gold{border-color:var(--gold);background:#fffdf3;color:#7a5f00;}
+  .setbtn.danger{border-color:#f0c9c9;color:var(--danger);}
+
+  /* 使い方シート */
+  .usebox{font-size:14px;color:#333;line-height:1.9;}
+  .usebox .lead{background:#f0f4ff;border-left:4px solid var(--navy);border-radius:8px;padding:12px 14px;margin-bottom:16px;color:#26304d;}
+  .usebox .stephead{font-weight:700;color:var(--navy);margin:16px 0 6px;font-size:15px;}
+  .usebox ol{margin:0 0 10px;padding-left:22px;}
+  .usebox ol li{margin-bottom:8px;}
+  .usebox .tip{background:#fff7e6;border-radius:8px;padding:10px 12px;margin-top:6px;font-size:13px;color:#7a5f00;}
+
   .photobox{
     border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;margin-bottom:14px;
   }
@@ -144,7 +174,11 @@
 
 <header>
   <div class="ttl">現場マニュアルみっけ<small id="subttl">写真でつたわる作業手順</small></div>
-  <button class="modebtn" id="modeBtn">▶ 作業者モード</button>
+  <div class="headbtns">
+    <button class="iconbtn" id="helpBtn" title="使い方">❓</button>
+    <button class="iconbtn" id="settingBtn" title="設定">⚙️</button>
+    <button class="modebtn" id="modeBtn">▶ 作業者モード</button>
+  </div>
 </header>
 
 <!-- ============ 作成モード ============ -->
@@ -161,10 +195,6 @@
 
   <button class="addbtn" id="addStepBtn">＋ ステップを追加する</button>
 
-  <div class="toolbtns">
-    <button id="exportBtn">💾 バックアップ保存</button>
-    <button id="importBtn">📂 読み込み</button>
-  </div>
   <input type="file" id="importFile" accept="application/json" style="display:none;">
 
   <div class="card" style="margin-top:16px;">
@@ -229,6 +259,71 @@
     </div>
 
     <button class="savestep" id="saveStep">✓ このステップを保存</button>
+  </div>
+</div>
+
+<!-- ============ 設定シート ============ -->
+<div class="modal" id="settingSheet">
+  <div class="sheet">
+    <button class="closex" id="closeSetting">×</button>
+    <h3>⚙️ 設定</h3>
+
+    <div class="setgrp">
+      <div class="gttl">🎬 営業デモ用</div>
+      <button class="setbtn gold" id="demoBtn">🎬 デモデータを入れる
+        <span class="sub">化粧品雑貨の加工工程（6ステップ）が入ります</span>
+      </button>
+      <button class="setbtn danger" id="demoClearBtn">🗑️ 中身を消す（まっさらにする）
+        <span class="sub">すべてのステップを削除します</span>
+      </button>
+    </div>
+
+    <div class="setgrp">
+      <div class="gttl">💾 データの保存・引っ越し</div>
+      <button class="setbtn" id="exportBtn">💾 バックアップ保存
+        <span class="sub">作った手順を1ファイルに書き出します（控え・端末の引っ越し用）</span>
+      </button>
+      <button class="setbtn" id="importBtn">📂 読み込み
+        <span class="sub">保存したファイルから手順を復活させます</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 使い方シート ============ -->
+<div class="modal" id="helpSheet">
+  <div class="sheet">
+    <button class="closex" id="closeHelp">×</button>
+    <h3>❓ このアプリの使い方</h3>
+
+    <div class="usebox">
+      <div class="lead">
+        📸 このアプリの目的<br>
+        写真とひとことを選ぶだけで、外国人スタッフにも伝わる「多言語の作業手順」が作れます。言葉が違っても、写真を見れば手が動く。現場の品質と生産量のばらつきをなくすためのアプリです。
+      </div>
+
+      <div class="stephead">🛠️ 作る人（社長・リーダー）の手順</div>
+      <ol>
+        <li>いちばん上に、この作業の名前を入れます（例：化粧品雑貨 箱詰め工程）。</li>
+        <li>「＋ ステップを追加する」を押します。</li>
+        <li>「📷 写真をとる／えらぶ」で、その作業の写真をとります。</li>
+        <li>「手袋をつける」「12個入れる」など、やることのボタンを選びます。</li>
+        <li>必要ならメモ（日本語）を書き、「✓ このステップを保存」を押します。</li>
+        <li>1〜5をくり返して、作業の順番どおりにステップを増やします。</li>
+      </ol>
+
+      <div class="stephead">👷 使う人（作業者）への見せ方</div>
+      <ol>
+        <li>右上の「▶ 作業者モード」を押します。</li>
+        <li>スタッフが自分のことば（ベトナム語・タイ語など）を選びます。</li>
+        <li>大きな写真と母国語で手順が出ます。「できた！つぎへ」で進みます。</li>
+        <li>最後まで進むと、母国語で「ありがとう！助かりました🙌」と出ます。</li>
+      </ol>
+
+      <div class="tip">
+        💡 ヒント：各作業台にQRコードを貼っておくと、スタッフはスマホでかざすだけで、その作業の手順をすぐに開けます。
+      </div>
+    </div>
   </div>
 </div>
 
@@ -327,6 +422,16 @@ document.getElementById("modeBtn").onclick = function(){
   document.getElementById("subttl").textContent = isViewMode ? "えらんで すすむだけ" : "写真でつたわる作業手順";
   if(isViewMode){ showLangPick(); }
 };
+
+/* ============ 設定 / 使い方 シートの開閉 ============ */
+var settingEl = document.getElementById("settingSheet");
+var helpEl = document.getElementById("helpSheet");
+document.getElementById("settingBtn").onclick = function(){ settingEl.classList.add("on"); };
+document.getElementById("closeSetting").onclick = function(){ settingEl.classList.remove("on"); };
+settingEl.onclick = function(e){ if(e.target===settingEl) settingEl.classList.remove("on"); };
+document.getElementById("helpBtn").onclick = function(){ helpEl.classList.add("on"); };
+document.getElementById("closeHelp").onclick = function(){ helpEl.classList.remove("on"); };
+helpEl.onclick = function(e){ if(e.target===helpEl) helpEl.classList.remove("on"); };
 
 /* ============ 作成モード：一覧描画 ============ */
 var titleInput = document.getElementById("manualTitle");
@@ -493,12 +598,48 @@ document.getElementById("importFile").onchange = function(e){
   r.onload = function(ev){
     try{
       var s = JSON.parse(ev.target.result);
-      if(s && s.steps){ state = s; save(); titleInput.value = state.title||""; renderSteps(); alert("読み込みました👍"); }
+      if(s && s.steps){ state = s; save(); titleInput.value = state.title||""; renderSteps(); settingEl.classList.remove("on"); alert("読み込みました👍"); }
       else alert("ファイルの形式がちがうようです");
     }catch(err){ alert("読み込みに失敗しました"); }
   };
   r.readAsText(file);
   this.value = "";
+};
+
+/* ============ デモデータ(営業用：化粧品雑貨の加工・箱詰め) ============ */
+/* 既存の定型フレーズidだけで構成。写真は入れない（枠は空表示） */
+var DEMO = {
+  title:"化粧品雑貨 加工・箱詰め工程",
+  steps:[
+    {img:"", phrases:["wash_hands","gloves","mask"], qty:"", note:"クリーンな状態で始めましょう"},
+    {img:"", phrases:["check_scratch","check"], qty:"", note:"小さなキズも見のがさない"},
+    {img:"", phrases:["wipe"], qty:"", note:"容器の表面をやさしく拭く"},
+    {img:"", phrases:["put_n","arrange"], qty:"12", note:"向きをそろえて並べる"},
+    {img:"", phrases:["label","close_lid"], qty:"", note:"ラベルはまっすぐ貼る"},
+    {img:"", phrases:["count","done","call_leader"], qty:"", note:"数がそろったらリーダーへ報告"}
+  ]
+};
+
+document.getElementById("demoBtn").onclick = function(){
+  if(state.steps.length>0){
+    if(!confirm("今の内容をデモデータに置きかえます。よろしいですか？\n（消したくない内容があるときは、先にバックアップ保存してください）")) return;
+  }
+  state = JSON.parse(JSON.stringify(DEMO));
+  save();
+  titleInput.value = state.title;
+  renderSteps();
+  settingEl.classList.remove("on");
+  alert("デモデータを入れました🎬\n「作業者モード」に切り替えると、7言語での見え方を実演できます😊");
+};
+
+document.getElementById("demoClearBtn").onclick = function(){
+  if(!confirm("すべてのステップを消して、まっさらにします。よろしいですか？")) return;
+  state = {title:"", steps:[]};
+  save();
+  titleInput.value = "";
+  renderSteps();
+  settingEl.classList.remove("on");
+  alert("まっさらにしました🗑️");
 };
 
 /* ============ 閲覧(作業者)モード ============ */
