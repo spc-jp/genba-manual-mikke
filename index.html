@@ -64,17 +64,17 @@
   .stepitem img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:0 0 auto;background:#eef1f7;}
   .stepitem .body{flex:1;min-width:0;}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
-  .chip{background:#eef2fb;color:var(--navy);border-radius:999px;padding:4px 10px;font-size:13px;}
+  .chip{background:#eef2fb;color:var(--navy);border-radius:999px;padding:5px 12px;font-size:14px;}
   .chip.q{background:#fff5d6;color:#7a5f00;}
-  .note{font-size:12px;color:#8a90a0;margin-top:6px;}
-  .rowbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .note{font-size:14px;color:#6b7280;margin-top:6px;}
+  .rowbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
   .rowbtns button{
-    border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer;
   }
   .rowbtns .del{color:var(--danger);border-color:#f0c9c9;}
   .addbtn{
     width:100%;background:var(--navy);color:#fff;border:none;border-radius:12px;
-    padding:16px;font-size:16px;font-weight:700;cursor:pointer;margin-top:4px;
+    padding:19px;font-size:19px;font-weight:700;cursor:pointer;margin-top:4px;
   }
   .toolbtns{display:flex;gap:8px;margin-top:12px;}
   .toolbtns button{
@@ -83,6 +83,21 @@
   }
   .toolbtns.demorow{margin-top:8px;}
   .toolbtns.demorow button{border-color:var(--gold);color:#7a5f00;background:#fffdf3;}
+
+  /* はじめてガイド(50代マネージャー向け) */
+  .startguide{
+    background:#eef3ff;border:2px solid var(--navy);border-radius:14px;padding:16px;margin-bottom:16px;
+  }
+  .startguide .sg-ttl{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:12px;}
+  .startguide .sg-steps{display:flex;flex-direction:column;gap:10px;}
+  .startguide .sg-step{
+    display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;color:#1a1f2e;line-height:1.4;
+  }
+  .startguide .sg-no{
+    flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;
+  }
+  .startguide .sg-note{font-size:15px;color:#3a4256;margin-top:12px;line-height:1.6;}
 
   /* エディタ(モーダル) */
   .modal{
@@ -130,19 +145,19 @@
   .photobox img{max-width:100%;border-radius:10px;display:block;margin:0 auto 10px;}
   .photobox label{
     display:inline-block;background:var(--gold);color:#3a2e00;font-weight:700;
-    padding:11px 18px;border-radius:10px;font-size:14px;cursor:pointer;
+    padding:14px 22px;border-radius:10px;font-size:16px;cursor:pointer;
   }
   .grp{margin-bottom:16px;}
-  .grp .gttl{font-size:13px;font-weight:700;color:#4a5268;margin-bottom:8px;}
-  .phrasegrid{display:flex;flex-wrap:wrap;gap:8px;}
+  .grp .gttl{font-size:15px;font-weight:700;color:#3a4256;margin-bottom:8px;}
+  .phrasegrid{display:flex;flex-wrap:wrap;gap:9px;}
   .pchip{
-    border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;
-    font-size:14px;cursor:pointer;user-select:none;
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:12px 17px;
+    font-size:16px;cursor:pointer;user-select:none;
   }
   .pchip.on{background:var(--navy);color:#fff;border-color:var(--navy);}
   .qtyrow{display:flex;align-items:center;gap:10px;margin-top:10px;}
-  .qtyrow input{width:90px;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;}
-  .noteinput{width:100%;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:4px;min-height:56px;}
+  .qtyrow input{width:100px;font-size:18px;padding:11px;border:1px solid var(--line);border-radius:8px;}
+  .noteinput{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:4px;min-height:64px;}
   .translatebtn{
     width:100%;margin-top:8px;border:1px solid var(--navy);background:#eef3ff;color:var(--navy);
     border-radius:10px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;
@@ -163,38 +178,39 @@
   .closex{float:right;border:none;background:none;font-size:22px;color:#98a;cursor:pointer;line-height:1;}
 
   /* 閲覧モード */
-  .langpick{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .langpick{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   .langbtn{
-    border:2px solid var(--line);background:#fff;border-radius:14px;padding:18px 12px;
-    font-size:17px;font-weight:700;cursor:pointer;text-align:center;color:var(--navy);
+    border:2px solid var(--line);background:#fff;border-radius:14px;padding:22px 12px;
+    font-size:20px;font-weight:700;cursor:pointer;text-align:center;color:var(--navy);
   }
-  .langbtn .flg{font-size:30px;display:block;margin-bottom:6px;}
+  .langbtn .flg{font-size:36px;display:block;margin-bottom:8px;}
+  .langbtn .jpname{display:block;font-size:15px;color:#6b7280;font-weight:700;margin-top:4px;}
   .viewer{display:none;}
   .vhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-  .vhead .prog{font-size:14px;color:#6b7280;font-weight:700;}
-  .vhead .back{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;}
+  .vhead .prog{font-size:16px;color:#4a5268;font-weight:700;}
+  .vhead .back{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:10px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer;}
   .stage{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;}
   .stage .stepno{
     display:inline-block;background:var(--gold);color:#3a2e00;font-weight:700;
-    border-radius:999px;padding:5px 16px;font-size:15px;margin-bottom:14px;
+    border-radius:999px;padding:7px 20px;font-size:17px;margin-bottom:14px;
   }
   .stage img{width:100%;max-height:46vh;object-fit:contain;border-radius:12px;background:#f0f2f8;margin-bottom:16px;}
-  .lines{display:flex;flex-direction:column;gap:10px;margin-bottom:6px;}
-  .lineitem{font-size:26px;font-weight:700;color:#1a1f2e;line-height:1.35;}
+  .lines{display:flex;flex-direction:column;gap:12px;margin-bottom:6px;}
+  .lineitem{font-size:30px;font-weight:800;color:#1a1f2e;line-height:1.4;}
   .lineitem.danger{color:var(--danger);}
-  .subja{font-size:14px;color:#98a;margin-top:2px;}
-  .vnote{font-size:15px;color:#556;margin-top:10px;background:#f7f8fc;border-radius:10px;padding:10px;}
+  .subja{font-size:18px;color:#7a8194;margin-top:3px;font-weight:700;}
+  .vnote{font-size:19px;color:#3a4256;margin-top:12px;background:#f7f8fc;border-radius:10px;padding:13px;line-height:1.6;}
   .nextbtn{
     width:100%;background:var(--ok);color:#fff;border:none;border-radius:14px;
-    padding:20px;font-size:20px;font-weight:800;cursor:pointer;margin-top:16px;
+    padding:24px;font-size:24px;font-weight:800;cursor:pointer;margin-top:18px;
   }
   .done-screen{text-align:center;padding:30px 16px;}
-  .done-screen .big{font-size:30px;font-weight:800;color:var(--navy);margin-bottom:10px;}
-  .done-screen .thx{font-size:22px;color:var(--gold);font-weight:800;margin-bottom:24px;}
+  .done-screen .big{font-size:32px;font-weight:800;color:var(--navy);margin-bottom:10px;}
+  .done-screen .thx{font-size:24px;color:var(--gold);font-weight:800;margin-bottom:24px;}
   .done-screen button{
-    background:var(--navy);color:#fff;border:none;border-radius:12px;padding:14px 24px;font-size:16px;font-weight:700;cursor:pointer;
+    background:var(--navy);color:#fff;border:none;border-radius:12px;padding:16px 28px;font-size:18px;font-weight:700;cursor:pointer;
   }
-  .empty{text-align:center;color:#98a;padding:30px 10px;font-size:14px;line-height:1.8;}
+  .empty{text-align:center;color:#98a;padding:30px 10px;font-size:15px;line-height:1.8;}
 
   /* ============ 印刷(PDF)用 ============ */
   #printArea{display:none;}
@@ -240,6 +256,16 @@
 
 <!-- ============ 作成モード ============ -->
 <div class="wrap" id="createMode">
+  <div class="startguide">
+    <div class="sg-ttl">👉 はじめての方へ（かんたん3ステップ）</div>
+    <div class="sg-steps">
+      <div class="sg-step"><span class="sg-no">1</span>下の「＋ ステップを追加する」を押す</div>
+      <div class="sg-step"><span class="sg-no">2</span>作業の写真をとって、やることを選ぶ 📷</div>
+      <div class="sg-step"><span class="sg-no">3</span>ステップを保存。これをくり返すだけ 👍</div>
+    </div>
+    <div class="sg-note">これだけで、7か国語のマニュアルが同時にできあがります。<br>くわしい使い方は、右上の ❓ ボタンを押してください。</div>
+  </div>
+
   <div class="card">
     <div class="titlerow">
       <label class="hint">この作業の名前(例:玉子パック詰め工程)</label>
@@ -349,12 +375,12 @@
     </div>
 
     <div class="setgrp">
-      <div class="gttl">💾 データの保存・引っ越し</div>
-      <button class="setbtn" id="exportBtn">💾 バックアップ保存
-        <span class="sub">作った手順を1ファイルに書き出します（控え・端末の引っ越し用）</span>
+      <div class="gttl">💾 ひかえを とっておく・もどす</div>
+      <button class="setbtn" id="exportBtn">💾 ひかえを保存（バックアップ）
+        <span class="sub">作った手順を、ファイルにして手元に残します。べつのタブレットに移すときや、万一のときの控えに使います</span>
       </button>
-      <button class="setbtn" id="importBtn">📂 読み込み
-        <span class="sub">保存したファイルから手順を復活させます</span>
+      <button class="setbtn" id="importBtn">📂 ひかえから もどす（読み込み）
+        <span class="sub">保存しておいたファイルから、手順をよみこんで元にもどします</span>
       </button>
     </div>
   </div>
@@ -418,13 +444,13 @@
 
 /* ---- 言語定義 ---- */
 var LANGS = [
-  {code:"ja", flag:"🇯🇵", label:"日本語"},
-  {code:"en", flag:"🇬🇧", label:"English"},
-  {code:"vi", flag:"🇻🇳", label:"Tiếng Việt"},
-  {code:"th", flag:"🇹🇭", label:"ไทย"},
-  {code:"hi", flag:"🇮🇳", label:"हिन्दी"},
-  {code:"si", flag:"🇱🇰", label:"සිංහල"},
-  {code:"ta", flag:"🇮🇳", label:"தமிழ்"}
+  {code:"ja", flag:"🇯🇵", label:"日本語", jp:"日本語"},
+  {code:"en", flag:"🇬🇧", label:"English", jp:"英語"},
+  {code:"vi", flag:"🇻🇳", label:"Tiếng Việt", jp:"ベトナム語"},
+  {code:"th", flag:"🇹🇭", label:"ไทย", jp:"タイ語"},
+  {code:"hi", flag:"🇮🇳", label:"हिन्दी", jp:"ヒンディー語"},
+  {code:"si", flag:"🇱🇰", label:"සිංහල", jp:"シンハラ語"},
+  {code:"ta", flag:"🇮🇳", label:"தமிழ்", jp:"タミル語"}
 ];
 
 /* ============================================================
@@ -558,7 +584,7 @@ document.getElementById("homeTitle").onclick = function(){
     if(l.code === "ja") return; // 日本語は上段固定
     var op = document.createElement("option");
     op.value = l.code;
-    op.textContent = l.flag + " " + l.label;
+    op.textContent = l.flag + " " + l.jp + "（" + l.label + "）";
     sel.appendChild(op);
   });
   sel.value = "vi"; // 初期はベトナム語
@@ -908,7 +934,7 @@ function showLangPick(){
   LANGS.forEach(function(l){
     var b = document.createElement("button");
     b.className = "langbtn";
-    b.innerHTML = '<span class="flg">'+l.flag+'</span>'+l.label;
+    b.innerHTML = '<span class="flg">'+l.flag+'</span>'+l.label+'<span class="jpname">'+l.jp+'</span>';
     b.onclick = function(){ curLang = l.code; curStep = 0; startViewer(); };
     host.appendChild(b);
   });
