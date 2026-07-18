@@ -225,27 +225,25 @@
     header, #createMode, #viewMode, .modal{display:none !important;}
     #printArea{display:block !important;}
     body{background:#fff;}
-    @page{size:A4;margin:12mm;}
-    .p-title{font-size:20px;font-weight:800;color:#223670;text-align:center;margin:0 0 4px;}
-    .p-subtitle{font-size:12px;color:#666;text-align:center;margin:0 0 14px;}
-    .p-page{page-break-after:always;}
-    .p-page:last-child{page-break-after:auto;}
+    @page{size:A4;margin:11mm;}
+    .p-title{font-size:19px;font-weight:800;color:#223670;text-align:center;margin:0 0 3px;}
+    .p-subtitle{font-size:11px;color:#666;text-align:center;margin:0 0 10px;}
     .p-step{
-      border:1.5px solid #223670;border-radius:10px;padding:12px;margin-bottom:14px;
-      display:flex;gap:14px;page-break-inside:avoid;
+      border:1.5px solid #223670;border-radius:9px;padding:9px 11px;margin-bottom:9px;
+      display:flex;gap:12px;page-break-inside:avoid;break-inside:avoid;
     }
     .p-step .p-no{
-      min-width:40px;height:40px;border-radius:50%;background:#223670;color:#fff;
-      display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:0 0 auto;
+      min-width:34px;height:34px;border-radius:50%;background:#223670;color:#fff;
+      display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:0 0 auto;
     }
-    .p-step img{width:150px;height:113px;object-fit:cover;border-radius:8px;background:#eef1f7;flex:0 0 auto;}
+    .p-step img{width:120px;height:90px;object-fit:cover;border-radius:7px;background:#eef1f7;flex:0 0 auto;}
     .p-step .p-body{flex:1;min-width:0;}
-    .p-line{margin-bottom:8px;line-height:1.4;}
-    .p-line .p-ja{font-size:16px;font-weight:700;color:#1a1f2e;}
-    .p-line .p-tr{font-size:16px;font-weight:700;color:#223670;}
+    .p-line{margin-bottom:5px;line-height:1.35;}
+    .p-line .p-ja{font-size:15px;font-weight:700;color:#1a1f2e;}
+    .p-line .p-tr{font-size:15px;font-weight:700;color:#223670;}
     .p-line.p-danger .p-ja, .p-line.p-danger .p-tr{color:#d64545;}
-    .p-note{font-size:12px;color:#556;margin-top:6px;background:#f4f6fb;border-radius:6px;padding:6px 8px;}
-    .p-foot{font-size:10px;color:#999;text-align:center;margin-top:6px;}
+    .p-note{font-size:11px;color:#556;margin-top:4px;background:#f4f6fb;border-radius:6px;padding:5px 7px;}
+    .p-foot{font-size:10px;color:#999;text-align:center;margin-top:10px;}
   }
 </style>
 </head>
@@ -633,18 +631,11 @@ function buildPrintHtml(lang){
       '</div>';
   });
 
-  // 2ステップごとにページで区切る
-  var pages = "";
-  for(var i=0; i<stepsHtml.length; i+=2){
-    var pair = stepsHtml.slice(i, i+2).join("");
-    var head = (i===0)
-      ? '<div class="p-title">'+esc(title)+'</div>'+
-        '<div class="p-subtitle">日本語 ／ '+esc(langName)+'　作成日: '+ymd+'</div>'
-      : '';
-    pages += '<div class="p-page">'+head+pair+
-             '<div class="p-foot">げんばマニュアルみっけ</div></div>';
-  }
-  return pages;
+  // 全ステップを1つの流れにして、入るだけ詰める（あふれたら自然に改ページ）
+  var head = '<div class="p-title">'+esc(title)+'</div>'+
+             '<div class="p-subtitle">日本語 ／ '+esc(langName)+'　作成日: '+ymd+'</div>';
+  var foot = '<div class="p-foot">げんばマニュアルみっけ</div>';
+  return head + stepsHtml.join("") + foot;
 }
 
 document.getElementById("pdfBtn").onclick = function(){
