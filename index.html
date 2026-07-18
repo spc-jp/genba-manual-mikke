@@ -652,10 +652,42 @@ document.getElementById("pdfBtn").onclick = function(){
     return;
   }
   var lang = document.getElementById("pdfLangSel").value;
-  document.getElementById("printArea").innerHTML = buildPrintHtml(lang);
+  var area = document.getElementById("printArea");
+  area.innerHTML = buildPrintHtml(lang);
   settingEl.classList.remove("on");
-  // 少し待ってから印刷ダイアログを開く(描画を待つ)
-  setTimeout(function(){ window.print(); }, 300);
+
+  // 印刷エリアの中の画像を全部読み込んでから印刷する
+  var imgs = area.querySelectorAll("img");
+  var total = imgs.length;
+
+  if(total === 0){
+    // 画像がなければすぐ印刷
+    setTimeout(function(){ window.print(); }, 100);
+    return;
+  }
+
+  var loaded = 0;
+  var done = false;
+  function tryPrint(){
+    if(done) return;
+    done = true;
+    // 少しだけ待って、レイアウトが整ってから印刷
+    setTimeout(function(){ window.print(); }, 150);
+  }
+  function oneDone(){
+    loaded++;
+    if(loaded >= total) tryPrint();
+  }
+  imgs.forEach(function(img){
+    if(img.complete && img.naturalWidth > 0){
+      oneDone(); // すでに読み込み済み
+    }else{
+      img.addEventListener("load", oneDone);
+      img.addEventListener("error", oneDone); // 読めなくても止めない
+    }
+  });
+  // 保険：どんなに遅くても5秒たったら印刷する（固まり防止）
+  setTimeout(tryPrint, 5000);
 };
 
 /* ============ 作成モード：一覧描画 ============ */
