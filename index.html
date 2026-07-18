@@ -3,15 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>現場マニュアルみっけ</title>
+<title>げんばマニュアルみっけ</title>
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <link rel="apple-touch-icon" href="favicon.png?v=1">
 <style>
   :root{
-    --navy:#223670;
+    --navy:#2A4A9C;        /* ヘッダー等：少し明るい青 */
+    --navydark:#223670;    /* 文字用の濃い紺（読みやすさ確保） */
     --gold:#D0A900;
-    --bg:#f4f6fb;
-    --line:#e2e6f0;
+    --bg:#FFF9F0;          /* 背景：やさしいクリーム */
+    --card:#ffffff;        /* カード：白 */
+    --line:#EFE6D8;        /* 区切り線：クリームになじむ色 */
     --ok:#1c9c56;
     --danger:#d64545;
   }
@@ -21,10 +23,13 @@
     background:var(--bg);color:#1a1f2e;-webkit-text-size-adjust:100%;
   }
   header{
-    background:var(--navy);color:#fff;padding:12px 16px;
+    background:linear-gradient(135deg,#2A4A9C,#3E63C0);color:#fff;padding:12px 16px;
     display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;gap:10px;
   }
   header .ttl{font-size:17px;font-weight:700;letter-spacing:.02em;cursor:pointer;white-space:nowrap;min-width:0;}
+  header .ttl .c-genba{color:#F08300;}
+  header .ttl .c-manual{color:#8FA4D8;}
+  header .ttl .c-mikke{color:#5BC47E;}
   header .ttl small{display:block;font-size:11px;color:#c7d0e8;font-weight:400;margin-top:2px;white-space:nowrap;}
   .modebtn{
     background:var(--gold);color:#3a2e00;border:none;border-radius:999px;
@@ -246,7 +251,7 @@
 <body>
 
 <header>
-  <div class="ttl" id="homeTitle">現場マニュアルみっけ<small id="subttl">写真でつたわる作業手順</small></div>
+  <div class="ttl" id="homeTitle"><span class="c-genba">げんば</span><span class="c-manual">マニュアル</span><span class="c-mikke">みっけ</span><small id="subttl">写真でつたわる作業手順</small></div>
   <div class="headbtns">
     <button class="iconbtn" id="helpBtn" title="使い方">❓</button>
     <button class="iconbtn" id="settingBtn" title="設定">⚙️</button>
@@ -405,7 +410,7 @@
         <li><b>👷</b>　作業者モードに切りかえます（スタッフが手順を見る画面）。もう一度押すと作成モードにもどります</li>
       </ul>
       <div class="tip" style="margin-bottom:6px;">
-        💡 上の「現場マニュアルみっけ」の文字を押すと、いつでも最初の画面にもどれます。
+        💡 上の「げんばマニュアルみっけ」の文字を押すと、いつでも最初の画面にもどれます。
       </div>
 
       <div class="stephead">🛠️ 作る人（社長・リーダー）の手順</div>
@@ -438,7 +443,7 @@
 
 <script>
 /* ============================================================
-   現場マニュアルみっけ  APIなし版
+   げんばマニュアルみっけ  Pro版
    単一HTML / GitHub Pages / Cloudflare 想定 / 完全オフライン動作
    ============================================================ */
 
@@ -636,7 +641,7 @@ function buildPrintHtml(lang){
         '<div class="p-subtitle">日本語 ／ '+esc(langName)+'　作成日: '+ymd+'</div>'
       : '';
     pages += '<div class="p-page">'+head+pair+
-             '<div class="p-foot">現場マニュアルみっけ</div></div>';
+             '<div class="p-foot">げんばマニュアルみっけ</div></div>';
   }
   return pages;
 }
