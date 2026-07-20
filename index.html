@@ -6,6 +6,12 @@
 <title>げんばマニュアルみっけ</title>
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <link rel="apple-touch-icon" href="favicon.png?v=1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="げんばマニュアルみっけ">
+<meta property="og:description" content="写真とひとことで、外国人スタッフにも伝わる多言語の作業マニュアルが作れます。">
+<meta property="og:image" content="https://spc-jp.github.io/genba-manual-mikke/ogp.png">
+<meta property="og:url" content="https://spc-jp.github.io/genba-manual-mikke/">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{
     --navy:#2A4A9C;        /* ヘッダー等：少し明るい青 */
@@ -133,6 +139,11 @@
   .pdflangrow select{
     flex:1;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#1a1f2e;
   }
+  .qrbox{text-align:center;}
+  #qrCanvasWrap{display:inline-block;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;}
+  #qrCanvasWrap canvas{display:block;}
+  .qrurl{font-size:12px;color:#8a90a0;word-break:break-all;margin-bottom:10px;}
+  .qrhint{font-size:14px;color:#3a4256;line-height:1.6;text-align:left;background:#f7f8fc;border-radius:10px;padding:12px;}
 
   /* 使い方シート */
   .usebox{font-size:14px;color:#333;line-height:1.9;}
@@ -246,6 +257,7 @@
     .p-foot{font-size:10px;color:#999;text-align:center;margin-top:10px;}
   }
 </style>
+<script src="qrcode.min.js"></script>
 </head>
 <body>
 
@@ -374,7 +386,14 @@
         <select id="pdfLangSel"></select>
       </div>
       <button class="setbtn" id="pdfBtn">📄 写真つきマニュアルをPDFにする
-        <span class="sub">日本語＋選んだ言語の2段表示・1ページ2ステップ。壁貼り／紙提出／補助金の控えに</span>
+        <span class="sub">日本語＋選んだ言語の2段表示。壁貼り／紙提出／補助金の控えに</span>
+      </button>
+    </div>
+
+    <div class="setgrp">
+      <div class="gttl">📱 QRコードを出す</div>
+      <button class="setbtn" id="qrBtn">📱 このマニュアルのQRコードを表示
+        <span class="sub">印刷して作業台に貼れます。スタッフがスマホでかざすと、この手順がすぐ開きます</span>
       </button>
     </div>
 
@@ -433,6 +452,20 @@
       <div class="tip">
         💡 ヒント：各作業台にQRコードを貼っておくと、スタッフはスマホでかざすだけで、その作業の手順をすぐに開けます。
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ QRコード表示モーダル ============ -->
+<div class="modal" id="qrSheet">
+  <div class="sheet">
+    <button class="closex" id="closeQr">×</button>
+    <h3>📱 このマニュアルのQRコード</h3>
+    <div class="qrbox">
+      <div id="qrCanvasWrap"></div>
+      <div class="qrurl" id="qrUrlText"></div>
+      <p class="qrhint">このQRを印刷して、作業台に貼ってください。スタッフがスマホのカメラでかざすと、このマニュアルがすぐ開きます😊</p>
+      <button class="setbtn" id="qrPrintBtn" style="margin-top:12px;">🖨️ QRコードを印刷する</button>
     </div>
   </div>
 </div>
@@ -1031,6 +1064,43 @@ function renderStage(){
 
   document.getElementById("nextBtn").onclick = function(){ curStep++; renderStage(); };
 }
+
+/* QRコードは qrcode.min.js（同フォルダ）を使用します */
+
+var qrEl=document.getElementById("qrSheet");
+document.getElementById("qrBtn").onclick=function(){
+  var url=location.href.split("#")[0].split("?")[0];
+  document.getElementById("qrUrlText").textContent=url;
+  var wrap=document.getElementById("qrCanvasWrap");
+  wrap.innerHTML="";
+  if(typeof QRCode==="undefined"){
+    wrap.innerHTML="<p style='color:#d64545'>QRの部品が読み込まれていません</p>";
+  }else{
+    try{ new QRCode(wrap,{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M}); }
+    catch(e){ wrap.innerHTML="<p style='color:#d64545'>QRの表示に失敗しました</p>"; }
+  }
+  settingEl.classList.remove("on");
+  qrEl.classList.add("on");
+};
+document.getElementById("closeQr").onclick=function(){qrEl.classList.remove("on");};
+qrEl.onclick=function(e){if(e.target===qrEl)qrEl.classList.remove("on");};
+document.getElementById("qrPrintBtn").onclick=function(){
+  var wrap=document.getElementById("qrCanvasWrap");
+  var cv=wrap.querySelector("canvas");
+  var imgEl=wrap.querySelector("img");
+  var img = cv ? cv.toDataURL("image/png") : (imgEl ? imgEl.src : "");
+  if(!img)return;
+  var url=document.getElementById("qrUrlText").textContent;
+  var w=window.open("","_blank");
+  w.document.write('<html><head><title>QRコード</title></head><body style="text-align:center;font-family:sans-serif;padding:40px;">'+
+    '<h2 style="color:#223670;">げんばマニュアルみっけ</h2>'+
+    '<p style="font-size:15px;color:#333;">スマホのカメラで、このQRコードをかざしてください</p>'+
+    '<img src="'+img+'" style="width:320px;height:320px;">'+
+    '<p style="font-size:11px;color:#999;word-break:break-all;">'+url+'</p>'+
+    '</body></html>');
+  w.document.close();
+  setTimeout(function(){w.print();},400);
+};
 
 /* ============ 初期描画 ============ */
 renderSteps();
